@@ -16,6 +16,8 @@
 
 [下载最新版](https://github.com/azuimi/Rem/releases/latest) · [从源码构建](#从源码构建) · [架构](#架构)
 
+**中文** · [English](README.en.md)
+
 </div>
 
 ---
@@ -174,7 +176,7 @@ scripts/           fetch-data / setup-signing / build-app / package-release
 | 查一次本地词典 | 约 7 µs |
 | 程序本体 / 整个应用 | 880 KB / 66 MB（其中词典 62 MB） |
 
-## 路线图
+## TODO
 
 - [ ] Windows 版
 - [ ] 扫描版 PDF 的文字识别
@@ -189,17 +191,3 @@ scripts/           fetch-data / setup-signing / build-app / package-release
 - 翻译模型：[DeepSeek](https://www.deepseek.com)
 
 Rem 以 [GNU AGPL-3.0](LICENSE) 开源。第三方数据的许可证见 [`Resources/THIRD_PARTY_NOTICES.txt`](Resources/THIRD_PARTY_NOTICES.txt)。
-
----
-
-<details>
-<summary><b>English summary</b></summary>
-
-Rem is a native macOS menu-bar translator for reading English papers. Select text anywhere and press ⌘D:
-single words are looked up in a bundled offline dictionary (ECDICT + Tatoeba example sentences, free and instant);
-sentences are cleaned (PDF line breaks, words split at line ends, citation markers) and streamed from DeepSeek into a
-Liquid Glass popup, where any word of the original can be clicked for its dictionary entry. A SwiftUI main panel
-manages the hotkey, model, prompts and whole-PDF bilingual translation (via the external pdf2zh_next/BabelDOC engine).
-About 15 MB resident memory; no web views; no telemetry. Requires macOS 13+ and a DeepSeek API key. Licensed under AGPL-3.0.
-
-</details>
