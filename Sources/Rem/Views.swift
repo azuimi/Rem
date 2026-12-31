@@ -8,7 +8,7 @@ enum Glass {
     /// A little body behind the text for contrast. Must be a fixed (non-dynamic) color: the glass
     /// resolves tints once, so `updateTint` is called again whenever light/dark changes.
     static func tint(dark: Bool) -> NSColor {
-        dark ? NSColor(srgbRed: 0.10, green: 0.10, blue: 0.12, alpha: 0.6) : NSColor(white: 1, alpha: 0.45)
+        dark ? NSColor(srgbRed: 0.10, green: 0.10, blue: 0.12, alpha: 0.6) : NSColor(white: 1, alpha: 0.22)
     }
 
     static func updateTint(_ glass: NSView, dark: Bool) {

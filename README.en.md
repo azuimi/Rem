@@ -9,6 +9,7 @@ Words come from an offline dictionary, sentences from DeepSeek, and whole papers
 
 Native macOS menu-bar app · ~15 MB resident memory · popup in under 0.1 s, first translated token in 0.2–0.5 s
 
+[![Release](https://img.shields.io/github/v/release/azuimi/Rem)](https://github.com/azuimi/Rem/releases/latest)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-5.10-F05138?logo=swift&logoColor=white)
 ![Apple silicon & Intel](https://img.shields.io/badge/Apple%20silicon%20%26%20Intel-universal-6E56CF)
@@ -48,13 +49,13 @@ Rem repairs the text first: it joins the lines, uses the dictionary to decide wh
 </tr>
 <tr>
 <td><b>Sentences and paragraphs</b>: cleaned, then translated by DeepSeek and shown as it streams. One click explains the paragraph's <b>technical terms</b>.</td>
-<td><b>Single words</b>: instant and free from the offline dictionary, with phonetics, pronunciation, parts of speech, word forms, exam tags and real example sentences.</td>
+<td><b>Single words</b>: instant and free from the offline dictionary, with Chinese and English definitions, phonetics, pronunciation, parts of speech, word forms, exam tags and real example sentences.</td>
 </tr>
 </table>
 
 <img src="docs/images/click-word.png" width="520" alt="Clicking a word in the original text">
 
-**Click any word in the original**: while a sentence is translated, every English word in the original text is clickable and opens its dictionary entry.
+**Click any word in the original**: while a sentence is translated, every English word in the original text is clickable and opens its dictionary entry. Both cards show English definitions below the Chinese meanings when available. Hover over a word in a definition to underline it, click to look it up, and use the back arrow to return to the previous word.
 
 - **Global hotkey**: ⌘D by default, configurable. Works in any app: Edge, Chrome, Preview, Zotero, Terminal…
 - **Popup**: native Liquid Glass on macOS 26+ (frosted blur on older systems). It never takes focus away from the app you're reading in, so your selection stays. Esc or a click elsewhere closes it; 📌 pins it.
@@ -74,6 +75,8 @@ Rem repairs the text first: it joins the lines, uses the dictionary to decide wh
 </table>
 
 ## Install
+
+**Upgrading**: Quit Rem, download the latest DMG, replace Rem in its original location, then reopen it.
 
 1. Download `Rem-x.y.z.dmg` from [Releases](https://github.com/azuimi/Rem/releases/latest), open it and drag Rem into Applications. One build runs on both Apple silicon and Intel Macs.
 2. **First launch**: Rem is a personal open-source project and isn't notarized by Apple (that needs a paid developer account), so macOS blocks the first launch once:
@@ -176,7 +179,7 @@ Measured on an M1 MacBook Air (8 GB RAM):
 | Hotkey → popup visible | 0.05–0.15 s |
 | Hotkey → first translated token | 0.2–0.5 s |
 | One dictionary lookup | ~7 µs |
-| Executable / whole app | 880 KB / 66 MB (62 MB of it is the dictionary) |
+| Executable / whole app | ~1.8 MB / 83 MB (76 MB for the dictionary) |
 
 ## TODO
 

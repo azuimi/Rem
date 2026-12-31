@@ -16,6 +16,33 @@ final class WordTextView: NSTextView {
         }
     }
 
+    private static let posKey = NSAttributedString.Key("RemPartOfSpeech")
+
+    static func definitions(_ lines: [String], width: CGFloat, font: NSFont) -> WordTextView {
+        let view = WordTextView(width: width)
+        let text = NSMutableAttributedString()
+        let style = NSMutableParagraphStyle()
+        style.lineSpacing = 2
+        style.paragraphSpacing = 4
+        for line in lines {
+            // Some ECDICT forms omit the period after the WordNet tag.
+            let normalized = line.replacingOccurrences(of: #"^([nvasr]) "#, with: "$1. ", options: .regularExpression)
+            let parsed = PartOfSpeech.split(normalized)
+            if text.length > 0 { text.append(NSAttributedString(string: "\n")) }
+            if let pos = parsed.pos {
+                let label = ["s.": "adj.", "r.": "adv."][pos] ?? pos
+                text.append(NSAttributedString(string: label + "  ", attributes: [
+                    .font: NSFont.systemFont(ofSize: font.pointSize - 1, weight: .semibold),
+                    .foregroundColor: UI.accent, posKey: true
+                ]))
+            }
+            text.append(NSAttributedString(string: parsed.text, attributes: [.font: font, .foregroundColor: NSColor.labelColor]))
+        }
+        text.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: text.length))
+        view.setText(text)
+        return view
+    }
+
     private var hoverRange: NSRange?
     private var markedRange: NSRange?
     private var trackingArea: NSTrackingArea?
@@ -121,6 +148,7 @@ final class WordTextView: NSTextView {
             return nil                                   // empty space after a line
         }
         let ci = lm.characterIndexForGlyph(at: glyph)
+        guard ci < storage.length, storage.attribute(Self.posKey, at: ci, effectiveRange: nil) == nil else { return nil }
         let r = selectionRange(forProposedRange: NSRange(location: ci, length: 0), granularity: .selectByWord)
         guard r.length > 0, r.length < 60 else { return nil }
         let raw = (storage.string as NSString).substring(with: r)
@@ -138,9 +166,11 @@ final class WordTextView: NSTextView {
 
 /// Compact dictionary card shown in a popover when a word in the original text is clicked.
 final class WordPopoverView: NSView {
+    var onLookup: ((String) -> Void)?
+    var onBack: (() -> Void)?
     private let speakAction: () -> Void
 
-    init(card: WordCard?, word: String, typo: Typography, onSpeak: @escaping (String) -> Void) {
+    init(card: WordCard?, word: String, typo: Typography, canGoBack: Bool = false, onSpeak: @escaping (String) -> Void) {
         let spoken = card?.headword ?? word
         speakAction = { onSpeak(spoken) }
         super.init(frame: .zero)
@@ -152,6 +182,9 @@ final class WordPopoverView: NSView {
         var line: [NSView] = [head]
         if let p = card?.phonetic, !p.isEmpty {
             line.append(UI.label("/\(p)/", font: typo.font(13), color: .secondaryLabelColor))
+        }
+        if canGoBack {
+            line.insert(HoverButton(symbol: "chevron.left", tip: "返回上一个词", size: 12, target: self, action: #selector(back)), at: 0)
         }
         line.append(HoverButton(symbol: "speaker.wave.2", tip: "发音", size: 12, target: self, action: #selector(speak)))
         rows.append(UI.hstack(line, spacing: 8, align: .firstBaseline))
@@ -172,6 +205,11 @@ final class WordPopoverView: NSView {
                     rows.append(meaning)
                 }
             }
+            if !card.definitions.isEmpty {
+                let english = WordTextView.definitions(Array(card.definitions.prefix(2)), width: width, font: typo.font(13))
+                english.onWordClick = { [weak self] word, _ in self?.onLookup?(word) }
+                rows.append(english)
+            }
         } else {
             rows.append(UI.label("词典未收录", font: typo.font(13), color: .secondaryLabelColor))
         }
@@ -190,5 +228,6 @@ final class WordPopoverView: NSView {
 
     required init?(coder: NSCoder) { fatalError() }
 
+    @objc private func back() { onBack?() }
     @objc private func speak() { speakAction() }
 }

@@ -6,6 +6,7 @@ struct WordCard {
     let headword: String
     let phonetic: String
     let senses: [String]
+    let definitions: [String]
     let forms: [(label: String, form: String)]
     let tags: [String]
     let note: String?
@@ -95,8 +96,19 @@ final class ResultPanel: NSPanel, NSWindowDelegate, NSPopoverDelegate {
 
     private func build() {
         root.autoresizingMask = [.width, .height]
-        let glass = Glass.surface(content: root, cornerRadius: 22)
-        contentView = glass
+        // Clip the whole backdrop, including the system glass rim, before AppKit
+        // derives the window shadow from the composited alpha.
+        let radius: CGFloat = 22
+        let host = NSView(frame: contentLayoutRect)
+        host.wantsLayer = true
+        host.layer?.cornerRadius = radius
+        host.layer?.cornerCurve = .continuous
+        host.layer?.masksToBounds = true
+        let glass = Glass.surface(content: root, cornerRadius: radius)
+        glass.frame = host.bounds
+        glass.autoresizingMask = [.width, .height]
+        host.addSubview(glass)
+        contentView = host
         root.onAppearanceChange = { [weak glass] dark in if let glass { Glass.updateTint(glass, dark: dark) } }
 
         let scroll = NSScrollView()
@@ -231,6 +243,14 @@ final class ResultPanel: NSPanel, NSWindowDelegate, NSPopoverDelegate {
         }
         let senses = UI.vstack(senseViews, spacing: 7)
         views.append(senses)
+        if !w.definitions.isEmpty {
+            let english = WordTextView.definitions(w.definitions, width: Self.inner, font: typo.font(14))
+            english.onWordClick = { [weak self, weak english] word, rect in
+                guard let english else { return }
+                self?.showWordPopover(word, rect: rect, in: english)
+            }
+            views.append(english)
+        }
 
         // forms + exam tags
         var meta: [NSView] = []
@@ -276,7 +296,7 @@ final class ResultPanel: NSPanel, NSWindowDelegate, NSPopoverDelegate {
         wordBlock = block
         sourceText = w.headword
         sourceBlock = nil
-        wordCopyText = ([w.headword + (w.phonetic.isEmpty ? "" : "  /\(w.phonetic)/")] + w.senses).joined(separator: "\n")
+        wordCopyText = ([w.headword + (w.phonetic.isEmpty ? "" : "  /\(w.phonetic)/")] + w.senses + w.definitions).joined(separator: "\n")
         speakButton.isHidden = false
         copyButton.isHidden = false
         sync()
@@ -561,22 +581,49 @@ final class ResultPanel: NSPanel, NSWindowDelegate, NSPopoverDelegate {
 
     // MARK: - Word lookup popover
 
-    private func showWordPopover(_ word: String, rect: NSRect, in view: NSView) {
+    private weak var lookupAnchor: WordTextView?
+    private var lookupHistory: [String] = []
+
+    private func displayLookup() {
+        guard let word = lookupHistory.last, let pop = wordPopover else { return }
+        let content = WordPopoverView(card: onLookupWord?(word), word: word, typo: typo,
+                                      canGoBack: lookupHistory.count > 1) { [weak self] w in self?.onSpeak?(w) }
+        content.onLookup = { [weak self] next in
+            self?.lookupHistory.append(next)
+            self?.displayLookup()
+        }
+        content.onBack = { [weak self] in
+            _ = self?.lookupHistory.popLast()
+            self?.displayLookup()
+        }
+        let size = content.fittingSize
+        content.setFrameSize(size)
+        guard let host = pop.contentViewController?.view else { return }
+        host.subviews = [content]
+        host.setFrameSize(size)
+        pop.contentSize = size
+    }
+
+    private func showWordPopover(_ word: String, rect: NSRect, in view: WordTextView) {
         wordPopover?.close()
-        let content = WordPopoverView(card: onLookupWord?(word), word: word, typo: typo) { [weak self] w in self?.onSpeak?(w) }
+        lookupAnchor = view
+        lookupHistory = [word]
         let vc = NSViewController()
-        vc.view = content
+        vc.view = NSView()
         let pop = NSPopover()
         pop.behavior = .transient
         pop.animates = true
         pop.contentViewController = vc
         pop.delegate = self
-        pop.show(relativeTo: rect.insetBy(dx: 0, dy: -2), of: view, preferredEdge: .maxY)   // below the word
         wordPopover = pop
+        displayLookup()
+        pop.show(relativeTo: rect.insetBy(dx: 0, dy: -2), of: view, preferredEdge: .maxY)   // below the word
     }
 
     func popoverDidClose(_ notification: Notification) {
-        sourceLabel?.mark(nil)
+        guard let closed = notification.object as? NSPopover, closed === wordPopover else { return }
+        lookupAnchor?.mark(nil)
+        lookupHistory.removeAll()
         wordPopover = nil
     }
 

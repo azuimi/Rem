@@ -100,6 +100,7 @@ public struct DictEntry: Equatable {
     public let phonetic: String
     /// One sense group per line, e.g. "n. 网络, 广播网\n[计] 网络"
     public let translation: String
+    public let definition: String
     /// ECDICT exchange field, e.g. "s:networks/i:networking" or "0:network/1:s"
     public let exchange: String
     /// Space separated exam tags: zk gk cet4 cet6 ky toefl ielts gre
@@ -150,9 +151,9 @@ public final class EcDict: Lexicon {
     private static func parse(_ s: String) -> DictEntry {
         let f = s.split(separator: "\u{1F}", omittingEmptySubsequences: false).map(String.init)
         guard f.count >= 7 else {
-            return DictEntry(word: f.first ?? "", phonetic: "", translation: "", exchange: "", tag: "", rank: 0, isCommon: false)
+            return DictEntry(word: f.first ?? "", phonetic: "", translation: "", definition: "", exchange: "", tag: "", rank: 0, isCommon: false)
         }
-        return DictEntry(word: f[0], phonetic: f[1], translation: f[2], exchange: f[3], tag: f[4],
+        return DictEntry(word: f[0], phonetic: f[1], translation: f[2], definition: f.count > 7 ? f[7] : "", exchange: f[3], tag: f[4],
                          rank: Int(f[5]) ?? 0, isCommon: f[6] == "q")
     }
 }

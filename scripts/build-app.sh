@@ -21,10 +21,13 @@ for a in "$@"; do
 done
 
 # dictionary + example sentences (from data-raw/, see fetch-data.sh)
-if [ ! -f build/dict/ecdict.hcd ] || [ ! -f build/dict/examples.hcd ]; then
+if [ tools/build_dict.py -nt build/dict/ecdict.hcd ] || [ data-raw/ecdict.csv -nt build/dict/ecdict.hcd ] || [ ! -f build/dict/examples.hcd ]; then
   [ -f data-raw/ecdict.csv ] && [ -d data-raw/tatoeba ] || { echo "missing data: run scripts/fetch-data.sh first"; exit 1; }
   mkdir -p build/dict
-  [ -f build/dict/ecdict.hcd ] || python3 -I tools/build_dict.py data-raw/ecdict.csv build/dict/ecdict.hcd
+  if [ tools/build_dict.py -nt build/dict/ecdict.hcd ] || [ data-raw/ecdict.csv -nt build/dict/ecdict.hcd ]; then
+    python3 -I tools/build_dict.py data-raw/ecdict.csv build/dict/ecdict.hcd.tmp
+    mv build/dict/ecdict.hcd.tmp build/dict/ecdict.hcd
+  fi
   [ -f build/dict/examples.hcd ] || python3 -I tools/build_examples.py data-raw/ecdict.csv data-raw/tatoeba build/dict/examples.hcd
 fi
 

@@ -9,6 +9,7 @@
 
 原生 macOS 菜单栏应用 · 常驻内存约 15 MB · 按下快捷键后 0.1 秒内弹窗，首字 0.2–0.5 秒
 
+[![Release](https://img.shields.io/github/v/release/azuimi/Rem)](https://github.com/azuimi/Rem/releases/latest)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-5.10-F05138?logo=swift&logoColor=white)
 ![Apple silicon & Intel](https://img.shields.io/badge/Apple%20silicon%20%26%20Intel-universal-6E56CF)
@@ -46,13 +47,13 @@ Rem 在翻译前先把文字修好：合并断行、查词典决定被拆开的�
 </tr>
 <tr>
 <td><b>句子、段落</b>：清洗后交给 DeepSeek，边生成边显示；可以一键给出段落里的<b>术语解释</b>。</td>
-<td><b>单词</b>：本地词典瞬间出结果，不花钱。显示音标、发音、词性、变形、考试标签和真实例句。</td>
+<td><b>单词</b>：本地词典瞬间出结果，不花钱。显示中英文释义、音标、发音、词性、变形、考试标签和真实例句。</td>
 </tr>
 </table>
 
 <img src="docs/images/click-word.png" width="520" alt="点原文里的单词查词典">
 
-**点原文里的单词**：翻译句子时，原文里任何一个英文单词都可以点，旁边会弹出词典卡片。
+**点原文里的单词**：翻译句子时，原文里任何一个英文单词都可以点，旁边会弹出词典卡片。词库收录了英文释义时，两种卡片都会在中文释义下方显示英文解释。悬停时单词下方会出现虚线，点击即可继续查词，点左箭头返回上一个词。
 
 - **全局快捷键**：默认 ⌘D，可以在主面板里改。在任何程序里都能用：Edge、Chrome、预览、Zotero、终端……
 - **划词弹窗**：使用系统原生的液态玻璃（macOS 26 起；更早的系统显示为毛玻璃），不抢焦点，原来那个程序里的选中状态不受影响。按 Esc 或点别处关闭，📌 可以固定。
@@ -72,6 +73,8 @@ Rem 在翻译前先把文字修好：合并断行、查词典决定被拆开的�
 </table>
 
 ## 安装
+
+**从旧版升级**：退出 Rem，下载新版 DMG，将 Rem 拖到原安装位置并替换旧版，再打开应用。
 
 1. 从 [Releases](https://github.com/azuimi/Rem/releases/latest) 下载 `Rem-x.y.z.dmg`，打开后把 Rem 拖进「应用程序」文件夹。同时支持 Apple 芯片和 Intel 芯片。
 2. **第一次打开**：Rem 是个人开源项目，没有经过苹果的付费公证，所以第一次打开时系统会拦一下。按下面做一次，之后就和普通 App 一样：
@@ -174,7 +177,7 @@ scripts/           fetch-data / setup-signing / build-app / package-release
 | 按下快捷键 → 弹窗出现 | 0.05–0.15 秒 |
 | 按下快捷键 → 译文首字 | 0.2–0.5 秒 |
 | 查一次本地词典 | 约 7 µs |
-| 程序本体 / 整个应用 | 880 KB / 66 MB（其中词典 62 MB） |
+| 程序本体 / 整个应用 | 约 1.8 MB / 83 MB（其中词典 76 MB） |
 
 ## TODO
 

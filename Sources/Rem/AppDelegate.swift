@@ -225,6 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if exs.isEmpty, let le = e.lemma { exs = engine.examples?.examples(for: le) ?? [] }
         return WordCard(headword: main.word, phonetic: Phonetic.normalize(main.phonetic),
                         senses: main.translation.split(separator: "\n").map(String.init),
+                        definitions: main.definition.split(separator: "\n").prefix(3).map(String.init),
                         forms: forms, tags: Inflection.tagNames(main.tag), note: note,
                         examples: exs, highlight: highlight)
     }

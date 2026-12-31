@@ -168,6 +168,22 @@ if let i = args.firstIndex(of: "--render-word"), i + 2 < args.count {
     let d = AppDelegate()
     let card = hit.flatMap { d.wordCard($0.0) }
     let pop = WordPopoverView(card: card, word: target, typo: Typography(lowDensity: true)) { _ in }
+    if let index = args.firstIndex(of: "--probe-definition"), index + 1 < args.count {
+        func findText(_ view: NSView) -> WordTextView? {
+            if let text = view as? WordTextView { return text }
+            return view.subviews.compactMap(findText).first
+        }
+        let probe = args[index + 1]
+        guard let english = findText(pop) else { exit(1) }
+        english.setFrameSize(NSSize(width: 300, height: english.intrinsicContentSize.height))
+        let range = (english.string as NSString).range(of: probe)
+        guard range.location != NSNotFound else { exit(1) }
+        let box = english.rect(for: range)
+        guard let (found, _) = english.word(at: NSPoint(x: box.midX, y: box.midY)),
+              found == probe, let next = d.wordCard(found) else { exit(1) }
+        print("definition lookup: \(found) → \(next.definitions)")
+        english.setHover(range)
+    }
     let popSize = pop.fittingSize
     let canvas = NSView(frame: NSRect(x: 0, y: 0, width: max(460, popSize.width + 40), height: tv.frame.height + popSize.height + 60))
     canvas.wantsLayer = true

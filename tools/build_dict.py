@@ -5,7 +5,7 @@ Layout (all integers little-endian u32):
   index    count × (keyOff, recOff)        sorted by key bytes (lowercased UTF-8)
   keys     NUL-terminated keys             (compact: binary search only touches index + keys)
   recs     NUL-terminated records, fields separated by 0x1F:
-           word, phonetic, translation("\\n" = newline), exchange, tag, rank, flags
+           word, phonetic, translation("\\n" = newline), exchange, tag, rank, flags, English definition (optional)
              rank  = ECDICT frq, else bnc (0 = unknown)
              flags = "q" if the word is a "real" word (ranked, Collins/Oxford, or exam tag)
 Inflected forms listed only in another entry's `exchange` field are added as entries with
@@ -31,6 +31,9 @@ for r in csv.DictReader(open(src, encoding="utf-8")):
     q = "q" if (rank or r["collins"].strip() or r["oxford"].strip() or r["tag"].strip()) else ""
     exch = r["exchange"].strip()
     fields = [word, r["phonetic"].strip(), tr, exch, r["tag"].strip(), str(rank), q]
+    definition = r["definition"].replace("\\n", "\n").replace("\\r", "").strip()
+    if definition and "\x00" not in definition and "\x1f" not in definition:
+        fields.append(definition)
     key = word.lower()
     headwords.add(key)
     entries.append((key.encode(), word, "\x1f".join(fields).encode()))
